@@ -1,11 +1,18 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+/**
+ * index.astro - Página principal en español (idioma por defecto)
+ *
+ * Esta página se sirve en la raíz del sitio: /
+ * El idioma se detecta automáticamente como "es" porque
+ * es el defaultLocale configurado en astro.config.mjs
+ *
+ * Todo el contenido visual está en HomePage.astro para
+ * evitar duplicar código entre los diferentes idiomas.
+ */
+import Layout from "../layouts/Layout.astro";
+import HomePage from "../components/HomePage.astro";
 ---
 
 <Layout>
-	<Welcome />
+  <HomePage />
 </Layout>

@@ -1,0 +1,15 @@
+---
+/**
+ * en/index.astro - English homepage
+ *
+ * Served at: /en/
+ * Astro automatically detects the locale as "en" based on the URL path.
+ * All child components use Astro.currentLocale to load the right translations.
+ */
+import Layout from "../../layouts/Layout.astro";
+import HomePage from "../../components/HomePage.astro";
+---
+
+<Layout>
+  <HomePage />
+</Layout>

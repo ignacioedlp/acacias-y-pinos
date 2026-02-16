@@ -1,0 +1,373 @@
+/* ===========================
+   Tailwind CSS v4 - Base Import
+   =========================== */
+@import "tailwindcss";
+
+/* Plugin de formularios para estilos base de inputs y selects */
+@plugin "@tailwindcss/forms";
+
+/* ===========================
+   Custom Theme - Colores, fuentes y utilidades
+   Definimos las variables del tema usando @theme,
+   que Tailwind v4 usa para generar clases utilitarias.
+   Ej: --color-primary genera bg-primary, text-primary, etc.
+   =========================== */
+@theme {
+  /* Paleta de colores personalizada */
+  --color-primary: #bca37f;
+  --color-primary-dark: #a38965;
+  --color-secondary: #2d3e34;
+  --color-background-dark: #0f1110;
+  --color-surface-dark: #161917;
+  --color-surface-darker: #111312;
+  --color-accent-copper: #cd7f32;
+  --color-text-muted: #9ca3af;
+
+  /* Tipografías del proyecto */
+  --font-display: "Playfair Display", serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+}
+
+/* ===========================
+   Custom Utilities - Clases personalizadas
+   Estilos que no se pueden expresar solo con utilidades de Tailwind.
+   =========================== */
+
+/* Barra de navegación con efecto "glass morphism" */
+.glass-nav {
+  background: rgba(15, 17, 16, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(188, 163, 127, 0.1);
+}
+
+/* Gradiente dorado para textos destacados (headings principales) */
+.text-copper-gradient {
+  background: linear-gradient(135deg, #e8d5b5 0%, #bca37f 50%, #8c7355 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Gradiente dorado para fondos de botones */
+.bg-copper-gradient {
+  background: linear-gradient(135deg, #bca37f 0%, #a38965 100%);
+}
+
+/* Textura sutil para fondos de secciones */
+.bg-dark-texture {
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v40H0V0zm20 20h20v20H20V20zM0 20h20v20H0V20z' fill='%231a1d1b' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+/* ===========================
+   Animation System
+   Inspirado en patrones de Remotion (spring physics, interpolation, easing)
+   Traducido a CSS @keyframes + IntersectionObserver.
+   
+   Curvas de easing que simulan springs de Remotion:
+   - Smooth (damping:200): cubic-bezier(0.22, 1, 0.36, 1)
+   - Snappy (damping:20, stiffness:200): cubic-bezier(0.34, 1.56, 0.64, 1)
+   - Natural ease-out: cubic-bezier(0.16, 1, 0.3, 1)
+   =========================== */
+
+/* --- Estado inicial: invisible, desplazado --- */
+[data-animate] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/*
+  IMPORTANTE: No usamos una regla general ".is-visible { opacity: 1 }"
+  porque eso causa un flash (visible → invisible → anima a visible).
+  En su lugar, cada animación usa fill-mode "both" que:
+  - Durante el delay: mantiene el estado "from" (opacity: 0)
+  - Después de la animación: mantiene el estado "to" (opacity: 1)
+  Así la animación solo se ve UNA vez.
+*/
+
+/* ---- Fade Up (como Remotion translateY spring) ---- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-animate="fade-up"].is-visible {
+  animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Fade In (opacidad pura con easing suave) ---- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+[data-animate="fade-in"].is-visible {
+  animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Scale In (spring-like scale con bounce sutil) ---- */
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+[data-animate="scale-in"].is-visible {
+  animation: scaleIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Slide Left (entra deslizando desde la derecha) ---- */
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+[data-animate="slide-left"].is-visible {
+  animation: slideLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Slide Right (entra deslizando desde la izquierda) ---- */
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+[data-animate="slide-right"].is-visible {
+  animation: slideRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Text Reveal (mascara clip que revela texto) ---- */
+@keyframes textReveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    transform: translateX(0);
+  }
+}
+
+[data-animate="text-reveal"].is-visible {
+  animation: textReveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Fade Up Scale (combinacion de fade-up + scale sutil) ---- */
+@keyframes fadeUpScale {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+[data-animate="fade-up-scale"].is-visible {
+  animation: fadeUpScale 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Line Grow (linea decorativa que crece horizontalmente) ---- */
+@keyframes lineGrow {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+[data-animate="line-grow"].is-visible {
+  transform-origin: left;
+  animation: lineGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Glow Pulse (brillo pulsante para CTAs) ---- */
+@keyframes glowPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+    box-shadow: 0 0 0 rgba(188, 163, 127, 0);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 40px rgba(188, 163, 127, 0.12);
+  }
+}
+
+[data-animate="glow-pulse"].is-visible {
+  animation: glowPulse 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Parallax background (efecto de profundidad en hero) ---- */
+.parallax-bg {
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+
+/* ---- Scroll indicator bounce ---- */
+@keyframes scrollBounce {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.scroll-indicator {
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+/* ---- Counter roll-up animation ---- */
+@keyframes counterRoll {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.counter-animate.is-visible {
+  animation: counterRoll 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- Image reveal con wipe (estilo Remotion) ---- */
+@keyframes imageWipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+[data-animate="image-wipe"].is-visible {
+  animation: imageWipe 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ---- Hero specific: title word-by-word reveal ---- */
+@keyframes heroWordReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(100%) rotateX(-80deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.hero-word-inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.hero-word-inner.is-visible {
+  animation: heroWordReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- Grain overlay sutil para textura cinematografica ---- */
+.grain-overlay::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ---- Smooth page transition ---- */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  animation: pageEnter 0.6s ease-out;
+}

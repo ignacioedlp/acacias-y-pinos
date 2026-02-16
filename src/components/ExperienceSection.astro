@@ -1,0 +1,182 @@
+---
+/**
+ * ExperienceSection.astro - Sección "La Experiencia" con animaciones
+ *
+ * Animaciones implementadas:
+ * - Grid de imágenes con stagger reveal (image-wipe + fade-up)
+ * - Texto del lado derecho con text-reveal + fade-up escalonado
+ * - Amenities con fade-up stagger
+ * - Estadística con counter roll-up
+ */
+import { getTranslations, defaultLocale } from "../i18n";
+
+const t = getTranslations(Astro.currentLocale ?? defaultLocale);
+---
+
+<section
+  class="py-32 bg-background-dark relative overflow-hidden"
+  id="experiencia"
+>
+  <!-- Fondo decorativo con textura -->
+  <div class="absolute inset-0 opacity-5 bg-dark-texture pointer-events-none">
+  </div>
+  <div
+    class="absolute top-1/4 left-0 w-96 h-96 bg-secondary/20 rounded-full blur-[128px] pointer-events-none"
+  >
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+      <!-- Columna izquierda: Grid de imágenes con stagger -->
+      <div class="relative order-2 lg:order-1">
+        <div class="grid grid-cols-2 gap-6">
+          <div class="space-y-6 pt-16">
+            <!-- Imagen de piñas - image wipe reveal -->
+            <div
+              data-animate="image-wipe"
+              style="--delay: 0.2s"
+              class="relative group overflow-hidden rounded-sm"
+            >
+              <div
+                class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity z-10 duration-500"
+              >
+              </div>
+              <img
+                alt={t.experience.imageAlt1}
+                class="grayscale-[30%] w-full h-72 object-cover transition-transform duration-700 group-hover:scale-105"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwPj4JlIlonLikCeFaDR6tNiXJukeFH1_DJV8S8LQSEU0F-Rm9JJfKTvPPs2g994zUWhVTDYyU_3g43TFmWMBwVV7YiDUEE_cGhdHGq-KoG28DZ7Lhs_kzmJOH-eX7AtRsokZY_sRT1029a5MJyNcTAJmKjn4_fvN0-cx8DM8ceN8PiiA93mEbyJvblLAQZ1dEt0coSQs_7HNSPg3E0CwnZYTyChJsS0L0xQKxAGsOBm38rVCkYHBXGsOngVdOZNvoOaShWqnVQoZo"
+              />
+            </div>
+
+            <!-- Estadística: distancia al mar - fade up con counter -->
+            <div
+              data-animate="fade-up"
+              style="--delay: 0.5s"
+              class="bg-surface-dark border border-white/5 p-8 text-white relative overflow-hidden"
+            >
+              <div
+                class="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-full blur-2xl -mr-10 -mt-10"
+              >
+              </div>
+              <span
+                class="text-4xl font-display font-light text-primary block mb-2 counter-animate"
+              >
+                {t.experience.stat}
+              </span>
+              <span class="text-sm font-light text-gray-400 leading-relaxed">
+                {t.experience.statDescription}
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <!-- Card de inmersión - scale in -->
+            <div
+              data-animate="scale-in"
+              style="--delay: 0.3s"
+              class="bg-surface-dark border border-white/5 p-8 flex flex-col items-center justify-center text-center aspect-square"
+            >
+              <span class="material-icons text-primary/80 text-5xl mb-4">
+                forest
+              </span>
+              <p class="text-gray-300 text-sm font-light tracking-wide">
+                {t.experience.immersionLine1}<br />{t.experience.immersionLine2}
+              </p>
+            </div>
+
+            <!-- Imagen de luz entre pinos - image wipe con delay -->
+            <div
+              data-animate="image-wipe"
+              style="--delay: 0.6s"
+              class="relative group overflow-hidden rounded-sm h-96"
+            >
+              <div class="absolute inset-0 bg-black/20 z-10"></div>
+              <img
+                alt={t.experience.imageAlt2}
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0ofIn-r7mBBGAJq5bNLZza-iJtpeBjlIz6zqYrm15ms3T5Ip9nWeMafmkRJYIXs_uwcrbEspRAkcNY4RorY78QxTKLvlewtZtFpURoj7nQ1oEoeBuQHd87-kbnuFllLICj_DeDPU0X5-TjC-LR7WjK0SiGW877Ffk3q0IdB5uEFHHEgmzcJe8uGlvDw6bdUwz5P-FWKurO9ZeSwuZwOVf_1PAKlEMfQnxBKmFQydxwQ-l1fuHrptaCmOsGTu7ZlAqp3U0c0dLI-E1"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Texto y amenities con stagger reveal -->
+      <div class="lg:pl-10 order-1 lg:order-2">
+        <!-- Label con line-grow + text reveal -->
+        <div class="flex items-center gap-4 mb-6">
+          <div
+            data-animate="line-grow"
+            style="--delay: 0.1s"
+            class="h-[1px] w-12 bg-primary/50"
+          >
+          </div>
+          <h2
+            data-animate="text-reveal"
+            style="--delay: 0.2s"
+            class="text-primary text-xs font-bold uppercase tracking-[0.25em]"
+          >
+            {t.experience.label}
+          </h2>
+        </div>
+
+        <!-- Título con fade-up -->
+        <h3
+          data-animate="fade-up"
+          style="--delay: 0.3s"
+          class="font-display text-4xl md:text-6xl text-white mb-8 leading-tight"
+        >
+          {t.experience.titleLine1}<br />
+          <span class="italic text-gray-500">{t.experience.titleLine2}</span>
+        </h3>
+
+        <!-- Descripción con fade-up -->
+        <p
+          data-animate="fade-up"
+          style="--delay: 0.45s"
+          class="text-lg text-gray-400 mb-8 font-light leading-relaxed"
+        >
+          {t.experience.description}
+        </p>
+
+        <!-- Amenities con stagger fade-up -->
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 border-t border-white/10 pt-8"
+        >
+          {
+            t.experience.amenities.map((amenity, i) => (
+              <div
+                data-animate="fade-up"
+                style={`--delay: ${0.55 + i * 0.15}s`}
+                class="flex flex-col gap-2"
+              >
+                <span class="material-icons text-primary mb-2">
+                  {amenity.icon}
+                </span>
+                <h4 class="text-white font-display text-lg">{amenity.title}</h4>
+                <p class="text-sm text-gray-500 font-light">
+                  {amenity.description}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+
+        <!-- Link con fade-up -->
+        <a
+          data-animate="fade-up"
+          style="--delay: 0.85s"
+          class="inline-flex items-center gap-3 text-primary text-sm uppercase tracking-widest hover:text-white transition-colors group"
+          href="#cabanas"
+        >
+          {t.experience.viewResidences}
+          <span
+            class="material-icons text-sm group-hover:translate-x-1 transition-transform"
+          >
+            arrow_forward
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

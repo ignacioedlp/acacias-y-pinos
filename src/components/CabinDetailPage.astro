@@ -1,0 +1,416 @@
+---
+/**
+ * CabinDetailPage.astro - Página de detalle de cabaña compartida
+ *
+ * Este componente se usa desde cada página de detalle por idioma.
+ * Recibe el slug de la cabaña y obtiene los datos traducidos.
+ *
+ * Animaciones implementadas:
+ * - Hero con parallax y fade-up escalonado
+ * - Galería con image-wipe stagger
+ * - Amenidades con fade-up-scale stagger
+ * - Sección de otras cabañas con slide-left
+ * - Botón de reserva con glow-pulse
+ */
+import Navbar from "./Navbar.astro";
+import Footer from "./Footer.astro";
+import { getTranslations, defaultLocale, getLocalePrefix } from "../i18n";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const locale = Astro.currentLocale ?? defaultLocale;
+const t = getTranslations(locale);
+
+// Obtenemos los datos de la cabaña específica
+const cabinData = t.cabinDetail.cabins[slug as keyof typeof t.cabinDetail.cabins];
+
+// Si la cabaña no existe, redirigimos al home
+if (!cabinData) {
+  return Astro.redirect(`${getLocalePrefix(locale)}/`);
+}
+
+// Helper para normalizar texto (quitar tildes) y comparar con slugs
+function normalize(text: string): string {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+// Datos de la cabaña del listado principal (para el CTA)
+const cabinListItem = t.cabins.items.find(
+  (item) => normalize(item.name) === slug
+) ?? t.cabins.items[0];
+
+// Slugs y rutas de las otras cabañas para la sección "Otras cabañas"
+const allSlugs = ["acacia", "pino", "cipres"];
+const otherSlugs = allSlugs.filter((s) => s !== slug);
+
+// Prefijo de ruta para las cabañas según idioma
+const cabinPathPrefixes: Record<string, string> = {
+  es: "cabanas",
+  en: "cabins",
+  fr: "cabanes",
+};
+const pathPrefix = cabinPathPrefixes[locale] ?? "cabanas";
+
+// Imágenes hero por cabaña
+const heroImages: Record<string, string> = {
+  acacia:
+    "https://lh3.googleusercontent.com/aida-public/AB6AXuDcfMyj7vCkx66TNzr6ZyUlD6QWLKO8lsTdvhVngmK4jJhptcxxII6vjN6dh8CpIVdyh9eykIgwdus2IEf5GRAZalwvaDocaBP5sMykvRfYfk2DOKcV3fL9J7WJxn94sVewOgxPfBsPrlvLNMdmvQdaAD4VKlVfjyLwb6x42P2rSXXcpN9DrM7M8hAlbIb0w2f8jw1JSFvL_cdljU_N4IDapL5-dqv4E7xywD9VRSwwrFQ4de8F5Mv_QpwG22B-4rBcI0GhAB_ichZU",
+  pino:
+    "https://lh3.googleusercontent.com/aida-public/AB6AXuDQhoDgTZJyxf0dEmcP4LRYk9qpA8luWak3c7v63GKt0Uj4uc-X77xzbhM8suKFD_lRd7upZQKxMiEg7MNCDjy-fd3TUs1yQZ1_3fZvlcbqo7pYbaOXYjvwhBnkRyfmdp2BYmfmR9fUCLFj44XPSA39enPR07h18Hic4VRzPpJ3EDp7zUa4FQAZsMbVuKPhhCiGPQHBpXyLHK05WISOGpSx4EjDY_fjzqsE9G72yfW9fWV_mIbCcDT2IwWFUNbNluMSsxJt2fIIuBuT",
+  cipres:
+    "https://lh3.googleusercontent.com/aida-public/AB6AXuAKvuJa5sTkNgK9HCK1Dy0CKj5DFB4FdaPv8jmkl_qS-pwNswnU8OuHqW8h4_IgpUT0npLdkCMcBNC9yj6RKvRqEZpDdYT0oDOr4zF2E2iMYndFnaTWecAWvLsI-hu5cVAH9kBPLwUvXYx6svthVDLdFBLH2Ep8FKFzJ4HQ-1I16-YLLX-20nIeuN1g_hBjj3TR6zOtpSsi-DB5YhfEIQpmMm51Xfdz-lRUUwXmJSsh2mczsFrx-249Itjx9XuDn2WPNq7o6QnuYQYU",
+};
+---
+
+<Navbar />
+
+<!-- ============================
+     HERO DE LA CABAÑA
+     ============================ -->
+<section class="relative h-[70vh] min-h-[500px] flex items-end overflow-hidden">
+  <!-- Imagen de fondo con parallax (clickeable para ampliar) -->
+  <div class="absolute inset-0 z-0">
+    <button
+      type="button"
+      class="w-full h-full cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-inset"
+      aria-label={t.cabinDetail.enlargeImage ?? "Ampliar imagen"}
+      data-lightbox-src={heroImages[slug]}
+      data-lightbox-alt={cabinData.heroTitle}
+    >
+      <img
+        alt={cabinData.heroTitle}
+        class="w-full h-full object-cover brightness-[0.5] contrast-[1.1] saturate-[0.7] parallax-bg scale-110 pointer-events-none"
+        id="cabin-hero-bg"
+        src={heroImages[slug]}
+      />
+    </button>
+    <div class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/40 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-background-dark/30 via-transparent to-background-dark/30"></div>
+  </div>
+
+  <!-- Contenido del hero -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 w-full">
+    <!-- Botón volver -->
+    <a
+      data-animate="fade-up"
+      style="--delay: 0.2s"
+      href={`${getLocalePrefix(locale)}/`}
+      class="inline-flex items-center gap-2 text-gray-400 hover:text-primary transition-colors text-xs uppercase tracking-widest mb-8 group"
+    >
+      <span class="material-icons text-sm group-hover:-translate-x-1 transition-transform">
+        arrow_back
+      </span>
+      {t.cabinDetail.backToHome}
+    </a>
+
+    <!-- Nombre y subtítulo -->
+    <h1
+      data-animate="fade-up"
+      style="--delay: 0.4s"
+      class="font-display text-5xl md:text-7xl text-white mb-4 leading-tight"
+    >
+      {cabinData.heroTitle}
+    </h1>
+    <p
+      data-animate="fade-up"
+      style="--delay: 0.6s"
+      class="text-primary text-sm uppercase tracking-[0.2em] font-medium"
+    >
+      {cabinData.heroSubtitle}
+    </p>
+
+    <!-- Precio -->
+    <div
+      data-animate="fade-up"
+      style="--delay: 0.8s"
+      class="mt-6 inline-flex items-baseline gap-2"
+    >
+      <span class="text-xs text-gray-500 uppercase tracking-wider">{t.cabinDetail.priceFrom}</span>
+      <span class="font-display text-3xl text-white">{cabinData.price}</span>
+      <span class="text-gray-500 text-sm">{t.cabinDetail.perNight}</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     DESCRIPCIÓN + AMENIDADES
+     ============================ -->
+<section class="py-24 bg-background-dark border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-16">
+      <!-- Columna izquierda: descripción larga -->
+      <div class="lg:col-span-2">
+        <div class="flex items-center gap-4 mb-6">
+          <div data-animate="line-grow" style="--delay: 0.1s" class="h-[1px] w-12 bg-primary/50"></div>
+          <span
+            data-animate="text-reveal"
+            style="--delay: 0.2s"
+            class="text-primary text-xs font-bold uppercase tracking-[0.25em]"
+          >
+            {cabinListItem.name}
+          </span>
+        </div>
+
+        <p
+          data-animate="fade-up"
+          style="--delay: 0.3s"
+          class="text-gray-300 font-light text-lg leading-relaxed mb-10"
+        >
+          {cabinData.longDescription}
+        </p>
+
+        <!-- Botón de reserva -->
+        <a
+          data-animate="glow-pulse"
+          style="--delay: 0.5s"
+          href="#reservar"
+          class="inline-block bg-primary hover:bg-primary-dark text-background-dark text-sm font-bold uppercase tracking-widest py-5 px-12 transition-all shadow-[0_0_30px_rgba(188,163,127,0.15)] hover:shadow-[0_0_45px_rgba(188,163,127,0.3)] hover:-translate-y-1"
+        >
+          {t.cabinDetail.bookThisCabin}
+        </a>
+      </div>
+
+      <!-- Columna derecha: grid de amenidades -->
+      <div class="lg:col-span-3">
+        <h3
+          data-animate="fade-up"
+          style="--delay: 0.2s"
+          class="font-display text-2xl text-white mb-10"
+        >
+          {t.cabinDetail.amenitiesTitle}
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {
+            cabinData.highlights.map((item, i) => (
+              <div
+                data-animate="fade-up-scale"
+                style={`--delay: ${0.25 + i * 0.1}s`}
+                class="group bg-surface-dark border border-white/5 p-6 hover:border-primary/20 transition-all duration-500"
+              >
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 border border-white/10 rounded-sm flex items-center justify-center group-hover:border-primary/40 transition-colors shrink-0">
+                    <span class="material-icons text-primary text-lg">
+                      {item.icon}
+                    </span>
+                  </div>
+                  <div>
+                    <h4 class="text-white font-display text-base mb-1">
+                      {item.title}
+                    </h4>
+                    <p class="text-sm text-gray-500 font-light leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     GALERÍA DE FOTOS
+     ============================ -->
+<section class="py-24 bg-surface-darker border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h3
+      data-animate="text-reveal"
+      style="--delay: 0.1s"
+      class="text-primary text-xs font-bold uppercase tracking-[0.25em] mb-12"
+    >
+      {t.cabinDetail.gallery}
+    </h3>
+
+    <!-- Grid de galería con image-wipe stagger (click para ampliar) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="cabin-gallery">
+      {
+        cabinData.galleryImages.map((img, i) => (
+          <button
+            type="button"
+            data-animate="image-wipe"
+            style={`--delay: ${0.15 + i * 0.2}s`}
+            class="relative group overflow-hidden aspect-[4/3] w-full text-left cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-inset"
+            aria-label={t.cabinDetail.enlargeImage ?? "Ampliar imagen"}
+            data-lightbox-src={img.src}
+            data-lightbox-alt={img.alt}
+          >
+            <img
+              alt={img.alt}
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 saturate-[0.85] pointer-events-none"
+              src={img.src}
+            />
+            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/5 transition-all duration-500"></div>
+            <!-- Borde dorado e icono de ampliar en hover -->
+            <div class="absolute inset-0 border border-transparent group-hover:border-primary/20 transition-all duration-500 z-10"></div>
+            <div class="absolute inset-0 flex items-center justify-center z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <span class="material-icons text-white text-4xl drop-shadow-lg">zoom_in</span>
+            </div>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     OTRAS CABAÑAS
+     ============================ -->
+<section class="py-24 bg-background-dark border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h3
+      data-animate="fade-up"
+      style="--delay: 0.1s"
+      class="font-display text-3xl text-white mb-12"
+    >
+      {t.cabinDetail.otherCabins}
+    </h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {
+        otherSlugs.map((otherSlug, i) => {
+          const otherCabin = t.cabinDetail.cabins[otherSlug as keyof typeof t.cabinDetail.cabins];
+          const otherListItem = t.cabins.items.find(
+            (item) => item.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === otherSlug
+          );
+          return (
+            <a
+              data-animate="slide-left"
+              style={`--delay: ${0.2 + i * 0.15}s`}
+              href={`${getLocalePrefix(locale)}/${pathPrefix}/${otherSlug}`}
+              class="group bg-surface-dark border border-white/5 hover:border-primary/20 transition-all duration-500 flex overflow-hidden"
+            >
+              <div class="w-48 shrink-0 relative overflow-hidden">
+                <img
+                  alt={otherCabin.heroTitle}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 saturate-[0.8]"
+                  src={heroImages[otherSlug]}
+                />
+                <div class="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-all duration-500"></div>
+              </div>
+              <div class="p-8 flex flex-col justify-center">
+                <h4 class="font-display text-xl text-white mb-2 group-hover:text-primary transition-colors">
+                  {otherCabin.heroTitle}
+                </h4>
+                <p class="text-gray-500 text-sm font-light mb-4">
+                  {otherListItem?.subtitle}
+                </p>
+                <span class="text-primary text-xs uppercase tracking-widest font-medium inline-flex items-center gap-2">
+                  {t.cabinDetail.viewCabin}
+                  <span class="material-icons text-xs group-hover:translate-x-1 transition-transform">
+                    arrow_forward
+                  </span>
+                </span>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox para ampliar fotos -->
+<div
+  id="cabin-lightbox"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t.cabinDetail.enlargeImage ?? "Ampliar imagen"}
+>
+  <!-- Overlay: click cierra el lightbox -->
+  <button
+    type="button"
+    class="absolute inset-0 w-full h-full cursor-default focus:outline-none"
+    aria-label={t.cabinDetail.closeImage ?? "Cerrar"}
+    id="lightbox-backdrop"
+  ></button>
+  <!-- Imagen ampliada -->
+  <div class="relative z-10 max-w-6xl max-h-[90vh] flex items-center justify-center">
+    <img
+      id="lightbox-img"
+      src=""
+      alt=""
+      class="max-w-full max-h-[90vh] w-auto h-auto object-contain rounded shadow-2xl"
+    />
+  </div>
+  <!-- Botón cerrar -->
+  <button
+    type="button"
+    id="lightbox-close"
+    class="absolute top-4 right-4 z-20 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+    aria-label={t.cabinDetail.closeImage ?? "Cerrar"}
+  >
+    <span class="material-icons">close</span>
+  </button>
+</div>
+
+<Footer />
+
+<!-- Script del parallax del hero de detalle -->
+<script>
+  const cabinHeroBg = document.getElementById("cabin-hero-bg");
+  if (cabinHeroBg) {
+    window.addEventListener("scroll", () => {
+      const scrollY = window.scrollY;
+      const heroHeight = window.innerHeight * 0.7;
+      if (scrollY < heroHeight) {
+        const translateY = scrollY * 0.35;
+        cabinHeroBg.style.transform = `scale(1.1) translateY(${translateY}px)`;
+      }
+    });
+  }
+</script>
+
+<!-- Script del lightbox: abrir al hacer click en imágenes con data-lightbox-* -->
+<script>
+  const lightbox = document.getElementById("cabin-lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxBackdrop = document.getElementById("lightbox-backdrop");
+  const lightboxClose = document.getElementById("lightbox-close");
+
+  function openLightbox(src: string, alt: string) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.setAttribute("src", src);
+    lightboxImg.setAttribute("alt", alt);
+    lightbox.classList.remove("hidden");
+    lightbox.classList.add("flex");
+    document.body.style.overflow = "hidden";
+    lightboxClose?.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.add("hidden");
+    lightbox.classList.remove("flex");
+    document.body.style.overflow = "";
+  }
+
+  // Cualquier elemento con data-lightbox-src abre el lightbox
+  document.addEventListener("click", (e) => {
+    const trigger = e.target instanceof HTMLElement ? e.target.closest("[data-lightbox-src]") : null;
+    if (trigger && trigger instanceof HTMLElement) {
+      const src = trigger.getAttribute("data-lightbox-src");
+      const alt = trigger.getAttribute("data-lightbox-alt") || "";
+      if (src) {
+        e.preventDefault();
+        openLightbox(src, alt);
+      }
+    }
+  });
+
+  if (lightboxBackdrop) lightboxBackdrop.addEventListener("click", closeLightbox);
+  if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lightbox && !lightbox.classList.contains("hidden")) {
+      closeLightbox();
+    }
+  });
+</script>

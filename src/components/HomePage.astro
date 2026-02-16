@@ -1,0 +1,30 @@
+---
+/**
+ * HomePage.astro - Contenido de la página principal
+ *
+ * Este componente ensambla todas las secciones de la landing page.
+ * Se usa desde cada archivo de página (index.astro, en/index.astro, fr/index.astro)
+ * para evitar duplicar el código del contenido en cada idioma.
+ *
+ * ¿Por qué este componente?
+ * Con i18n, necesitamos una página por cada idioma (src/pages/index.astro,
+ * src/pages/en/index.astro, src/pages/fr/index.astro). Para no repetir
+ * el mismo HTML en cada archivo, extraemos el contenido a este componente.
+ * Cada componente hijo obtiene su idioma automáticamente via Astro.currentLocale.
+ */
+import Navbar from "./Navbar.astro";
+import HeroSection from "./HeroSection.astro";
+import ExperienceSection from "./ExperienceSection.astro";
+import CabinsSection from "./CabinsSection.astro";
+import LocationSection from "./LocationSection.astro";
+import BookingCTA from "./BookingCTA.astro";
+import Footer from "./Footer.astro";
+---
+
+<Navbar />
+<HeroSection />
+<ExperienceSection />
+<CabinsSection />
+<LocationSection />
+<BookingCTA />
+<Footer />

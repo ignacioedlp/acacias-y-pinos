@@ -1,0 +1,15 @@
+---
+/**
+ * fr/index.astro - Page d'accueil en français
+ *
+ * Servie à: /fr/
+ * Astro détecte automatiquement la locale comme "fr" basé sur le chemin URL.
+ * Tous les composants enfants utilisent Astro.currentLocale pour charger les bonnes traductions.
+ */
+import Layout from "../../layouts/Layout.astro";
+import HomePage from "../../components/HomePage.astro";
+---
+
+<Layout>
+  <HomePage />
+</Layout>

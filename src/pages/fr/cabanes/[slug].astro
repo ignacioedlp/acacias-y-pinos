@@ -1,0 +1,26 @@
+---
+/**
+ * [slug].astro - Page de détail des cabanes en français
+ *
+ * Route: /fr/cabanes/acacia, /fr/cabanes/pino, /fr/cabanes/cipres
+ *
+ * Utilise getStaticPaths() pour générer les routes statiques au build.
+ * Tout le contenu visuel est dans CabinDetailPage.astro.
+ */
+import Layout from "../../../layouts/Layout.astro";
+import CabinDetailPage from "../../../components/CabinDetailPage.astro";
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: "acacia" } },
+    { params: { slug: "pino" } },
+    { params: { slug: "cipres" } },
+  ];
+}
+
+const { slug } = Astro.params;
+---
+
+<Layout>
+  <CabinDetailPage slug={slug} />
+</Layout>

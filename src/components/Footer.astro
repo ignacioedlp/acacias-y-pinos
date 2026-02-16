@@ -1,0 +1,142 @@
+---
+/**
+ * Footer.astro - Pie de página con animaciones de entrada
+ *
+ * Animaciones implementadas:
+ * - Logo y descripción con fade-up
+ * - Columnas con stagger fade-up
+ * - Links de redes sociales con scale-in stagger
+ * - Copyright con fade-in
+ */
+import { getTranslations, defaultLocale } from "../i18n";
+
+const t = getTranslations(Astro.currentLocale ?? defaultLocale);
+
+// Redes sociales (no cambian por idioma)
+const socialLinks = [
+  { href: "#", label: "IG" },
+  { href: "#", label: "FB" },
+];
+
+// Datos de contacto (no cambian por idioma)
+const contactInfo = [
+  { icon: "phone", text: "+54 9 2255 123456" },
+  { icon: "email", text: "reservas@acaciasypinos.com" },
+  { icon: "location_on", text: "Mar Azul, Buenos Aires, ARG" },
+];
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer
+  class="bg-[#0b0c0b] pt-24 pb-12 border-t border-white/5 text-gray-400 font-light"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-20">
+      <!-- Logo y descripción -->
+      <div class="md:col-span-5">
+        <div
+          data-animate="fade-up"
+          style="--delay: 0.1s"
+          class="flex items-center gap-3 mb-8"
+        >
+          <span class="material-icons text-primary text-3xl">cottage</span>
+          <span
+            class="font-display font-bold text-2xl tracking-wide text-white"
+          >
+            Acacias & Pinos
+          </span>
+        </div>
+        <p
+          data-animate="fade-up"
+          style="--delay: 0.2s"
+          class="text-sm leading-relaxed max-w-sm mb-8"
+        >
+          {t.footer.description}
+        </p>
+        <div class="flex gap-4">
+          {
+            socialLinks.map((social, i) => (
+              <a
+                data-animate="scale-in"
+                style={`--delay: ${0.3 + i * 0.1}s`}
+                class="w-10 h-10 border border-white/10 flex items-center justify-center text-white hover:border-primary hover:text-primary transition-all"
+                href={social.href}
+              >
+                <span class="font-bold text-xs">{social.label}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Links de exploración -->
+      <div class="md:col-span-2 md:col-start-7">
+        <h4
+          data-animate="text-reveal"
+          style="--delay: 0.2s"
+          class="text-white font-bold text-xs uppercase tracking-widest mb-8"
+        >
+          {t.footer.explore}
+        </h4>
+        <ul class="space-y-4 text-sm">
+          {
+            t.footer.exploreLinks.map((link, i) => (
+              <li data-animate="fade-up" style={`--delay: ${0.3 + i * 0.08}s`}>
+                <a
+                  class="hover:text-primary transition-colors"
+                  href={link.href}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Contacto -->
+      <div class="md:col-span-3 md:col-start-10">
+        <h4
+          data-animate="text-reveal"
+          style="--delay: 0.2s"
+          class="text-white font-bold text-xs uppercase tracking-widest mb-8"
+        >
+          {t.footer.contact}
+        </h4>
+        <ul class="space-y-4 text-sm">
+          {
+            contactInfo.map((info, i) => (
+              <li
+                data-animate="fade-up"
+                style={`--delay: ${0.3 + i * 0.1}s`}
+                class="flex items-start gap-3"
+              >
+                <span class="material-icons text-primary text-xs mt-1">
+                  {info.icon}
+                </span>
+                <span>{info.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Copyright -->
+    <div
+      data-animate="fade-in"
+      style="--delay: 0.4s"
+      class="border-t border-white/5 pt-10 flex flex-col md:flex-row justify-between items-center gap-6"
+    >
+      <p class="text-xs text-gray-600">
+        &copy; {currentYear}
+        {t.footer.copyright}
+      </p>
+      <div class="flex gap-8 text-xs text-gray-600">
+        <a class="hover:text-gray-400" href="#">{t.footer.privacy}</a>
+        <a class="hover:text-gray-400" href="#">{t.footer.terms}</a>
+      </div>
+    </div>
+  </div>
+</footer>

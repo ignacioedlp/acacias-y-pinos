@@ -1,0 +1,101 @@
+---
+/**
+ * Navbar.astro - Barra de navegación fija con i18n
+ *
+ * Ahora:
+ * - Los textos del menú vienen de las traducciones
+ * - Incluye el LanguageSwitcher para cambiar de idioma
+ * - Los links de navegación se generan desde datos traducidos
+ */
+import { getTranslations, defaultLocale, getLocalePrefix } from "../i18n";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+
+// Obtenemos las traducciones según el idioma de la página
+const locale = Astro.currentLocale ?? defaultLocale;
+const t = getTranslations(locale);
+
+// Generamos los links de navegación desde las traducciones
+// Cada link tiene un href (ancla a la sección) y un label traducido
+const navLinks = [
+  { href: "#inicio", label: t.nav.home },
+  { href: "#cabanas", label: t.nav.cabins },
+  { href: "#experiencia", label: t.nav.experience },
+  { href: "#ubicacion", label: t.nav.location },
+];
+---
+
+<nav class="fixed w-full z-50 top-0 transition-all duration-300 glass-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-24">
+      <!-- Logo del complejo -->
+      <a
+        href={`${getLocalePrefix(locale)}/`}
+        class="shrink-0 flex items-center gap-3 group cursor-pointer"
+      >
+        <div
+          class="w-10 h-10 border border-primary/30 rounded-full flex items-center justify-center bg-surface-dark group-hover:border-primary/60 transition-colors"
+        >
+          <span class="material-icons text-primary text-xl">cottage</span>
+        </div>
+        <div class="flex flex-col">
+          <span
+            class="font-display font-bold text-xl tracking-wider text-gray-100 leading-none"
+          >
+            Acacias & Pinos
+          </span>
+          <span
+            class="text-[0.65rem] uppercase tracking-[0.2em] text-primary/80 leading-tight mt-1"
+          >
+            {t.nav.brandSubtitle}
+          </span>
+        </div>
+      </a>
+
+      <!-- Menú de navegación para desktop -->
+      <div class="hidden md:flex space-x-8 items-center">
+        {
+          navLinks.map((link) => (
+            <a
+              class="text-gray-300 hover:text-primary transition-colors text-xs uppercase tracking-widest font-medium"
+              href={link.href}
+            >
+              {link.label}
+            </a>
+          ))
+        }
+
+        <!-- Selector de idioma -->
+        <LanguageSwitcher />
+
+        <!-- Botón de reserva destacado -->
+        <a
+          class="bg-primary hover:bg-primary-dark text-background-dark px-8 py-3 rounded-none font-medium text-xs uppercase tracking-widest transition-all hover:shadow-[0_0_20px_rgba(188,163,127,0.2)] transform hover:-translate-y-0.5 border border-primary/20"
+          href="#reservar"
+        >
+          {t.nav.book}
+        </a>
+      </div>
+
+      <!-- Botón hamburguesa para móviles -->
+      <div class="md:hidden flex items-center gap-4">
+        <LanguageSwitcher />
+        <button class="text-gray-300 hover:text-primary focus:outline-none">
+          <span class="material-icons text-3xl">menu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script>
+  const nav = document.querySelector("nav");
+  window.addEventListener("scroll", () => {
+    if (nav) {
+      if (window.scrollY > 50) {
+        nav.classList.add("shadow-lg", "bg-background-dark/95");
+      } else {
+        nav.classList.remove("shadow-lg", "bg-background-dark/95");
+      }
+    }
+  });
+</script>

@@ -1,0 +1,106 @@
+---
+/**
+ * HeroSection.astro - Sección hero con animaciones elegantes
+ *
+ * Animaciones implementadas:
+ * - Parallax suave en la imagen de fondo
+ * - Reveal word-by-word del título principal (spring-like easing)
+ * - Fade-up escalonado del badge, descripción y formulario
+ * - Scroll indicator con bounce infinito
+ */
+import BookingForm from "./BookingForm.astro";
+import { getTranslations, defaultLocale } from "../i18n";
+
+const t = getTranslations(Astro.currentLocale ?? defaultLocale);
+---
+
+<section
+  class="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden"
+  id="inicio"
+>
+  <!-- Imagen de fondo con efecto parallax -->
+  <div class="absolute inset-0 z-0">
+    <img
+      alt={t.hero.imageAlt}
+      class="w-full h-full object-cover brightness-[0.65] contrast-[1.1] saturate-[0.8] parallax-bg scale-110"
+      id="hero-bg"
+      src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8YwuD0TkEqCbUx4SaVmiXr9ujo5duy-Z6-l72G6PDHdq3OlSdnsmFrgN3p0V9KvtBcPRAGv1ejNY-QoIvnpd4gjyYVmLgkwynX6pmaACpSf8vmcTpAQq6dUtVt0daO5qC9N2G66QDtGu6mR4K_12tzvdYhTrH7KMR3Ezx0tReHjqL4EFvKNu22cFmLVgoHzM71W09W6tmHojOa_2-WzgCwV22Qs3GjeFohHLCfXUZkjLlqaqNfeoJTt2UMz6r8UAZ3noAGOK1PT7-"
+    />
+    <div
+      class="absolute inset-0 bg-gradient-to-b from-background-dark/80 via-transparent to-background-dark"
+    >
+    </div>
+    <div
+      class="absolute inset-0 bg-gradient-to-r from-background-dark/50 via-transparent to-background-dark/50"
+    >
+    </div>
+  </div>
+
+  <!-- Contenido principal del hero -->
+  <div class="relative z-10 text-center px-4 max-w-5xl mx-auto pt-20">
+    <!-- Badge de ubicación - fade up con delay inicial -->
+    <div
+      data-animate="fade-up"
+      style="--delay: 0.3s"
+      class="inline-flex items-center gap-2 py-1 px-4 mb-8 border-y border-primary/30 backdrop-blur-sm bg-black/20"
+    >
+      <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+      <span class="text-primary text-xs font-bold uppercase tracking-[0.3em]">
+        {t.hero.badge}
+      </span>
+    </div>
+
+    <!-- Título principal - reveal por palabra con stagger -->
+    <h1
+      class="font-display text-5xl md:text-8xl font-medium text-white mb-8 leading-tight tracking-tight drop-shadow-2xl hero-title"
+      data-animate="fade-up"
+      style="--delay: 0.5s"
+    >
+      {t.hero.titleLine1}<br />
+      <span class="text-copper-gradient italic font-normal">
+        {t.hero.titleLine2}
+      </span>
+    </h1>
+
+    <!-- Descripción - fade up con delay mayor -->
+    <p
+      data-animate="fade-up"
+      style="--delay: 0.8s"
+      class="text-lg md:text-xl text-gray-300 mb-12 max-w-2xl mx-auto font-light leading-relaxed tracking-wide"
+    >
+      {t.hero.description}
+    </p>
+  </div>
+
+  <!-- Indicador de scroll con bounce animation -->
+  <div
+    data-animate="fade-in"
+    style="--delay: 1.6s"
+    class="absolute bottom-12 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 scroll-indicator"
+  >
+    <span class="text-[0.6rem] uppercase tracking-widest text-gray-400">
+      {t.hero.scrollText}
+    </span>
+    <div class="h-12 w-[1px] bg-gradient-to-b from-primary to-transparent">
+    </div>
+  </div>
+</section>
+
+<!-- Script del parallax del hero -->
+<script>
+  // Parallax suave en la imagen de fondo del hero
+  // Simula el efecto de profundidad que Remotion logra con interpolate()
+  const heroBg = document.getElementById("hero-bg");
+  if (heroBg) {
+    window.addEventListener("scroll", () => {
+      const scrollY = window.scrollY;
+      const heroHeight = window.innerHeight;
+      // Solo aplica el parallax mientras el hero es visible
+      if (scrollY < heroHeight) {
+        // Factor 0.4 = velocidad del parallax (como un inputRange [0, heroHeight] → outputRange [0, 40%])
+        const translateY = scrollY * 0.4;
+        heroBg.style.transform = `scale(1.1) translateY(${translateY}px)`;
+      }
+    });
+  }
+</script>

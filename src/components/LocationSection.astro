@@ -1,0 +1,113 @@
+---
+/**
+ * LocationSection.astro - Sección "Ubicación" con animaciones
+ *
+ * Animaciones implementadas:
+ * - Mapa (iframe Google Maps) con slide-right
+ * - Contenido con slide-left y stagger en transportes
+ * - Pin con scale-in bounce
+ *
+ * Para usar tu ubicación exacta: en Google Maps busca el lugar,
+ * clic en Compartir > Insertar un mapa, y pega la URL en MAP_EMBED_SRC.
+ */
+import { getTranslations, defaultLocale } from "../i18n";
+
+const t = getTranslations(Astro.currentLocale ?? defaultLocale);
+
+// URL del iframe de Google Maps (Compartir > Insertar un mapa). Por defecto: Mar Azul, Buenos Aires.
+const MAP_EMBED_SRC =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3198.0!2d-57.0244!3d-37.3458!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzfCsDIwJzQ1!5e0!3m2!1ses!2sar!4v1708000000000!5m2!1ses!2sar";
+---
+
+<section class="relative py-0 bg-background-dark" id="ubicacion">
+  <div class="grid grid-cols-1 md:grid-cols-2 min-h-[600px]">
+    <!-- Mapa de Google Maps - slide desde la izquierda -->
+    <div
+      data-animate="slide-right"
+      style="--delay: 0.1s"
+      class="relative h-[400px] md:h-[600px] md:min-h-full overflow-hidden"
+    >
+      <iframe
+        title={t.location.mapAlt}
+        src={MAP_EMBED_SRC}
+        class="w-full h-full border-0 grayscale-[30%] contrast-110"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <!-- Overlay suave para integrar con el diseño -->
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-background-dark/40 via-transparent to-transparent z-10 pointer-events-none"
+        aria-hidden="true"
+      >
+      </div>
+    </div>
+
+    <!-- Información de ubicación - slide desde la derecha -->
+    <div
+      class="bg-surface-darker p-12 md:p-24 flex flex-col justify-center relative border-t md:border-t-0 md:border-l border-white/5"
+    >
+      <div class="absolute top-0 right-0 p-12 opacity-5">
+        <span class="material-icons text-9xl text-white">explore</span>
+      </div>
+
+      <h3
+        data-animate="text-reveal"
+        style="--delay: 0.2s"
+        class="text-primary text-xs font-bold uppercase tracking-[0.25em] mb-6"
+      >
+        {t.location.label}
+      </h3>
+      <h2
+        data-animate="fade-up"
+        style="--delay: 0.3s"
+        class="font-display text-4xl text-white mb-8"
+      >
+        {t.location.title}
+      </h2>
+      <p
+        data-animate="fade-up"
+        style="--delay: 0.4s"
+        class="text-gray-400 font-light mb-12 leading-relaxed max-w-md"
+      >
+        {t.location.description}
+      </p>
+
+      <!-- Opciones de transporte con stagger -->
+      <div class="space-y-8">
+        {
+          t.location.transport.map((option, i) => (
+            <div
+              data-animate="slide-left"
+              style={`--delay: ${0.5 + i * 0.15}s`}
+              class="flex items-start gap-6 group"
+            >
+              <div class="w-12 h-12 border border-white/10 rounded-sm flex items-center justify-center group-hover:border-primary/50 transition-colors">
+                <span class="material-icons text-primary text-xl">
+                  {option.icon}
+                </span>
+              </div>
+              <div>
+                <h4 class="font-display text-white text-lg mb-1">
+                  {option.title}
+                </h4>
+                <p class="text-sm text-gray-500 font-light">
+                  {option.description}
+                </p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <a
+        data-animate="fade-up"
+        style="--delay: 0.8s"
+        class="mt-12 inline-flex items-center gap-2 text-white border-b border-primary/50 pb-1 w-max hover:text-primary transition-colors text-sm uppercase tracking-wider"
+        href="#"
+      >
+        {t.location.openMaps}
+        <span class="material-icons text-sm">north_east</span>
+      </a>
+    </div>
+  </div>
+</section>

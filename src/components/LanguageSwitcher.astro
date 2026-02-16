@@ -1,0 +1,50 @@
+---
+/**
+ * LanguageSwitcher.astro - Selector de idioma
+ *
+ * Muestra botones para cambiar entre los idiomas disponibles.
+ * El idioma activo se muestra con un estilo diferente (color dorado).
+ *
+ * Cómo funciona:
+ * - Detecta el idioma actual con Astro.currentLocale
+ * - Genera links a la misma página en cada idioma
+ * - El idioma por defecto (español) no lleva prefijo en la URL
+ * - Los demás idiomas usan prefijo: /en/, /fr/
+ */
+import {
+  locales,
+  localeLabels,
+  defaultLocale,
+  getLocalePrefix,
+} from "../i18n";
+
+// Idioma actual de la página
+const currentLocale = Astro.currentLocale ?? defaultLocale;
+---
+
+<div class="flex items-center gap-1">
+  {
+    locales.map((locale, index) => (
+      <>
+        {/* Separador "/" entre idiomas (excepto antes del primero) */}
+        {index > 0 && (
+          <span class="text-gray-600 text-[0.6rem]">/</span>
+        )}
+        <a
+          href={`${getLocalePrefix(locale)}/`}
+          class:list={[
+            "text-[0.65rem] uppercase tracking-wider font-medium transition-colors px-1",
+            // Si es el idioma activo, se muestra en dorado; si no, en gris
+            locale === currentLocale
+              ? "text-primary"
+              : "text-gray-500 hover:text-gray-300",
+          ]}
+          aria-label={`Switch to ${locale}`}
+          aria-current={locale === currentLocale ? "page" : undefined}
+        >
+          {localeLabels[locale]}
+        </a>
+      </>
+    ))
+  }
+</div>

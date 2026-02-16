@@ -1,0 +1,94 @@
+---
+/**
+ * CabinsSection.astro - Sección "Las Cabañas" con animaciones
+ *
+ * Animaciones implementadas:
+ * - Header con text-reveal + fade-up escalonado
+ * - Línea decorativa con line-grow
+ * - Cards con fade-up-scale stagger (cada tarjeta entra con delay incremental)
+ */
+import CabinCard from "./CabinCard.astro";
+import { getTranslations, defaultLocale, getLocalePrefix } from "../i18n";
+
+const t = getTranslations(Astro.currentLocale ?? defaultLocale);
+const locale = Astro.currentLocale ?? defaultLocale;
+
+// URLs de las imágenes de cada cabaña (no cambian por idioma)
+const cabinImages = [
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuDcfMyj7vCkx66TNzr6ZyUlD6QWLKO8lsTdvhVngmK4jJhptcxxII6vjN6dh8CpIVdyh9eykIgwdus2IEf5GRAZalwvaDocaBP5sMykvRfYfk2DOKcV3fL9J7WJxn94sVewOgxPfBsPrlvLNMdmvQdaAD4VKlVfjyLwb6x42P2rSXXcpN9DrM7M8hAlbIb0w2f8jw1JSFvL_cdljU_N4IDapL5-dqv4E7xywD9VRSwwrFQ4de8F5Mv_QpwG22B-4rBcI0GhAB_ichZU",
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuDQhoDgTZJyxf0dEmcP4LRYk9qpA8luWak3c7v63GKt0Uj4uc-X77xzbhM8suKFD_lRd7upZQKxMiEg7MNCDjy-fd3TUs1yQZ1_3fZvlcbqo7pYbaOXYjvwhBnkRyfmdp2BYmfmR9fUCLFj44XPSA39enPR07h18Hic4VRzPpJ3EDp7zUa4FQAZsMbVuKPhhCiGPQHBpXyLHK05WISOGpSx4EjDY_fjzqsE9G72yfW9fWV_mIbCcDT2IwWFUNbNluMSsxJt2fIIuBuT",
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuAKvuJa5sTkNgK9HCK1Dy0CKj5DFB4FdaPv8jmkl_qS-pwNswnU8OuHqW8h4_IgpUT0npLdkCMcBNC9yj6RKvRqEZpDdYT0oDOr4zF2E2iMYndFnaTWecAWvLsI-hu5cVAH9kBPLwUvXYx6svthVDLdFBLH2Ep8FKFzJ4HQ-1I16-YLLX-20nIeuN1g_hBjj3TR6zOtpSsi-DB5YhfEIQpmMm51Xfdz-lRUUwXmJSsh2mczsFrx-249Itjx9XuDn2WPNq7o6QnuYQYU",
+];
+
+// Slugs para las URLs de detalle
+const cabinSlugs = ["acacia", "pino", "cipres"];
+
+// Prefijos de ruta según idioma para las páginas de detalle
+const cabinPathPrefixes: Record<string, string> = {
+  es: "cabanas",
+  en: "cabins",
+  fr: "cabanes",
+};
+const pathPrefix = cabinPathPrefixes[locale] ?? "cabanas";
+---
+
+<section class="py-32 bg-surface-darker relative" id="cabanas">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Encabezado de la sección con animaciones -->
+    <div class="text-center mb-24 max-w-3xl mx-auto">
+      <h2
+        data-animate="text-reveal"
+        style="--delay: 0.1s"
+        class="text-primary text-xs font-bold uppercase tracking-[0.25em] mb-4"
+      >
+        {t.cabins.label}
+      </h2>
+      <h3
+        data-animate="fade-up"
+        style="--delay: 0.2s"
+        class="font-display text-4xl md:text-5xl text-white mb-6"
+      >
+        {t.cabins.title}
+      </h3>
+      <div
+        data-animate="line-grow"
+        style="--delay: 0.35s"
+        class="w-24 h-[1px] bg-primary/30 mx-auto mb-6"
+      >
+      </div>
+      <p
+        data-animate="fade-up"
+        style="--delay: 0.4s"
+        class="text-gray-400 font-light text-lg"
+      >
+        {t.cabins.description}
+      </p>
+    </div>
+
+    <!-- Grid de cabañas con stagger animation -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+      {
+        t.cabins.items.map((cabin, index) => (
+          <div
+            data-animate="fade-up-scale"
+            style={`--delay: ${0.2 + index * 0.18}s`}
+          >
+            <CabinCard
+              name={cabin.name}
+              subtitle={cabin.subtitle}
+              description={cabin.description}
+              image={cabinImages[index]}
+              imageAlt={cabin.imageAlt}
+              features={cabin.features}
+              capacity={cabin.capacity}
+              isPremium={cabin.isPremium}
+              premiumBadgeText={t.cabins.premiumBadge}
+              viewDetailsText={t.cabins.viewDetails}
+              detailUrl={`${getLocalePrefix(locale)}/${pathPrefix}/${cabinSlugs[index]}`}
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
